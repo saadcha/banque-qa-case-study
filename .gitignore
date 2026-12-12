@@ -9,3 +9,6 @@ frontend/test-results/
 frontend/playwright-report/
 
 backend/data-campagne/
+
+# Résultats Maven Selenium
+tests-ui-selenium/target/
