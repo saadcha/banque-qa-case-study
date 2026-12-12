@@ -29,7 +29,7 @@ test('virement retrouvé sur un autre appareil et exécuté une seule fois', asy
     await expect(second.getByText(/Virement effectué. Référence/).first()).toBeVisible();
     await page.reload();
     await expect(page.getByText(/Virement effectué. Référence/).first()).toBeVisible();
-    await expect(page.getByText(/4[\s\u202f\u00a0]?900,00/).first()).toBeVisible();
+    await expect(page.getByText(/4[.\s\u202f\u00a0]?900,00/).first()).toBeVisible();
     await page.getByLabel('Choisir un compte').selectOption('1');
     await expect(page.locator('.history li')).toHaveCount(1);
     await page.getByRole('button',{name:'Clôturer'}).click();
