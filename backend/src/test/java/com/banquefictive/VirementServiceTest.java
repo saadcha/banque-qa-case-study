@@ -35,4 +35,21 @@ class VirementServiceTest {
   }finally{pool.shutdownNow();}
  }
 
+ @Test void cleConcurrenteAvecMontantsDifferentsNeDebiteQuUneFois() throws Exception {
+  var pool=Executors.newFixedThreadPool(2);var gate=new CountDownLatch(1);
+  try {
+   Callable<Object> une=()->{gate.await();try{return service.effectuer(email,"cle-conflit",demande("100"));}catch(ResponseStatusException e){return e;}};
+   Callable<Object> deux=()->{gate.await();try{return service.effectuer(email,"cle-conflit",demande("200"));}catch(ResponseStatusException e){return e;}};
+   var x=pool.submit(une);var y=pool.submit(deux);gate.countDown();var rx=x.get(20,TimeUnit.SECONDS);var ry=y.get(20,TimeUnit.SECONDS);
+   assertTrue((rx instanceof VirementService.Resultat && ry instanceof ResponseStatusException)||(ry instanceof VirementService.Resultat && rx instanceof ResponseStatusException));
+   var resultat=(VirementService.Resultat)(rx instanceof VirementService.Resultat?rx:ry);
+   var erreur=(ResponseStatusException)(rx instanceof ResponseStatusException?rx:ry);
+   assertEquals(409,erreur.getStatusCode().value());
+   var montant=new BigDecimal(resultat.montant());
+   assertEquals(new BigDecimal("5000.00").subtract(montant),comptes.findById(a).orElseThrow().solde);
+   assertEquals(new BigDecimal("1000.00").add(montant),comptes.findById(b).orElseThrow().solde);
+   assertEquals(1,service.historique(email,a).size());
+  }finally{pool.shutdownNow();}
+ }
+
 }

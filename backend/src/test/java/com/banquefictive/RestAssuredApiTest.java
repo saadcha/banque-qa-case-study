@@ -50,4 +50,14 @@ class RestAssuredApiTest {
   org.junit.jupiter.api.Assertions.assertFalse(events.contains("DemoClient123!"));
  }
 
+ @Test void rejeuEtConflitClePreserventSoldes(){
+  var s=login("client.a@example.test","DemoClient123!");String key="ra-rejeu-"+java.util.UUID.randomUUID();
+  var corps=Map.of("sourceId",1,"destinationId",3,"montant","1.00");
+  int id=given().cookie("JSESSIONID",s.cookie()).header(s.header(),s.token()).header("Idempotency-Key",key).contentType("application/json").body(corps).post("/api/transfers").then().statusCode(200).extract().path("id");
+  given().cookie("JSESSIONID",s.cookie()).header(s.header(),s.token()).header("Idempotency-Key",key).contentType("application/json").body(corps).post("/api/transfers").then().statusCode(200).body("id",equalTo(id));
+  given().cookie("JSESSIONID",s.cookie()).header(s.header(),s.token()).header("Idempotency-Key",key).contentType("application/json").body(Map.of("sourceId",1,"destinationId",3,"montant","2.00")).post("/api/transfers").then().statusCode(409);
+  var entries=given().cookie("JSESSIONID",s.cookie()).get("/api/accounts/1/transactions").then().statusCode(200).extract().jsonPath().getList("findAll { it.id == "+id+" }");
+  org.junit.jupiter.api.Assertions.assertEquals(1,entries.size());
+ }
+
 }

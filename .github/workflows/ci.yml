@@ -66,3 +66,55 @@ jobs:
           name: traces-e2e
           path: frontend/test-results/
           if-no-files-found: ignore
+  selenium:
+    name: Parcours Selenium Java
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: |
+            backend/pom.xml
+            tests-ui-selenium/pom.xml
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: browser-actions/setup-chrome@v1
+        id: chrome
+        with:
+          install-chromedriver: true
+      - name: Installer le frontend
+        working-directory: frontend
+        run: npm ci
+      - name: Tester Selenium sur une base mémoire isolée
+        env:
+          CHROME_BINARY: ${{ steps.chrome.outputs.chrome-path }}
+          CHROMEDRIVER_PATH: ${{ steps.chrome.outputs.chromedriver-path }}
+          SELENIUM_BASE_URL: http://127.0.0.1:5176
+        run: |
+          (cd backend && BANQUE_DB_URL='jdbc:h2:mem:selenium;DB_CLOSE_DELAY=-1' mvn -B spring-boot:run -Dspring-boot.run.arguments='--server.port=8086' > /tmp/banque-api-selenium.log 2>&1) &
+          API_PID=$!
+          (cd frontend && API_PROXY_TARGET=http://127.0.0.1:8086 npm run dev -- --port 5176 --strictPort > /tmp/banque-ui-selenium.log 2>&1) &
+          UI_PID=$!
+          trap 'kill "$API_PID" "$UI_PID" 2>/dev/null || true' EXIT
+          ready=false
+          for i in {1..120}; do
+            if curl -fsS http://127.0.0.1:8086/api/health >/dev/null && curl -fsS http://127.0.0.1:5176/ >/dev/null; then ready=true; break; fi
+            sleep 2
+          done
+          if [ "$ready" != true ]; then cat /tmp/banque-api-selenium.log /tmp/banque-ui-selenium.log; exit 1; fi
+          mvn -B -f tests-ui-selenium/pom.xml test
+      - name: Conserver les preuves d'échec Selenium
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: preuves-selenium
+          path: |
+            tests-ui-selenium/target/screenshots/
+            tests-ui-selenium/target/surefire-reports/
+          if-no-files-found: ignore

@@ -78,3 +78,18 @@ test('administrateur crée un client fictif qui peut se connecter', async ({page
     await expect(other.getByRole('button',{name:'Se connecter'})).toBeVisible();
   } finally {await context.close();}
 });
+
+test('erreur réseau historique puis récupération sans opération supplémentaire', async ({page}) => {
+  await login(page,'client.a@example.test','DemoClient123!');
+  await expect(page.getByRole('heading',{name:'Mes comptes'})).toBeVisible();
+  const pattern='**/api/accounts/*/transactions';
+  await page.route(pattern, route=>route.abort('failed'));
+  await page.getByLabel('Choisir un compte').selectOption('1');
+  await expect(page.getByRole('alert')).toHaveText('Historique indisponible.');
+  await page.unroute(pattern);
+  await page.getByLabel('Choisir un compte').selectOption('');
+  const reprise=page.waitForResponse(r=>r.url().includes('/api/accounts/1/transactions') && r.status()===200);
+  await page.getByLabel('Choisir un compte').selectOption('1');
+  await reprise;
+  await expect(page.getByRole('alert')).toHaveCount(0);
+});
