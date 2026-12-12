@@ -41,6 +41,10 @@ test('administrateur consulte et désactive un compte', async ({page}) => {
   await login(page,'admin@example.test','DemoAdmin123!');
   await expect(page.getByRole('heading',{name:'Supervision'})).toBeVisible();
   const row=page.locator('.admin-row').filter({hasText:'n° 1'});
+  await row.getByRole('button',{name:'Détail'}).click();
+  await expect(page.getByRole('heading',{name:'Détail du compte n° 1'})).toBeVisible();
+  await expect(page.getByLabel('Détail du compte')).toContainText('client.a@example.test');
+  await page.getByRole('button',{name:'Fermer le détail'}).click();
   await row.getByRole('button',{name:'Désactiver'}).click();
   await page.getByRole('button',{name:'Confirmer',exact:true}).click();
   await expect(row).toContainText('DESACTIVE');

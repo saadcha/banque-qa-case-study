@@ -25,6 +25,10 @@ class AdminController {
   try{admin.archiverClient(p.getName(),id);}catch(RuntimeException ex){audit.echecClient(p.getName(),"ARCHIVAGE_CLIENT",id);throw ex;}
  }
  @GetMapping("/accounts") List<AdminService.CompteAdmin> accounts(){return admin.comptes();}
+ @GetMapping("/accounts/{id}") AdminService.DetailCompte detailCompte(Principal p,@PathVariable Long id){
+  try {var detail=admin.detailCompte(id);audit.succes(p.getName(),"CONSULTATION_COMPTE",id);return detail;}
+  catch(RuntimeException ex){audit.echec(p.getName(),"CONSULTATION_COMPTE",id);throw ex;}
+ }
  @GetMapping("/transfers") List<AdminService.VirementAdmin> transfers(){return admin.virements();}
  @GetMapping("/audit") List<AdminService.Evenement> audit(){return admin.audit();}
  @PatchMapping("/accounts/{id}/status") @ResponseStatus(HttpStatus.NO_CONTENT)

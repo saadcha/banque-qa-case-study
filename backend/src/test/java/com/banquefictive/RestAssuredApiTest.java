@@ -34,4 +34,20 @@ class RestAssuredApiTest {
   given().cookie("JSESSIONID",client.cookie()).get("/api/accounts").then().statusCode(401);
  }
 
+ @Test void detailDroitsArchivageEtAudit(){
+  var client=login("client.a@example.test","DemoClient123!");
+  given().cookie("JSESSIONID",client.cookie()).get("/api/admin/accounts/1").then().statusCode(403);
+  var admin=login("admin@example.test","DemoAdmin123!");
+  given().cookie("JSESSIONID",admin.cookie()).get("/api/admin/accounts/1").then().statusCode(200).body("compte.id",equalTo(1)).body("operations",notNullValue());
+  given().cookie("JSESSIONID",admin.cookie()).get("/api/admin/accounts/999999").then().statusCode(404);
+  int id=given().cookie("JSESSIONID",admin.cookie()).get("/api/admin/clients").then().statusCode(200).extract().jsonPath().getInt("find { it.email == 'client.a@example.test' }.id");
+  given().cookie("JSESSIONID",admin.cookie()).header(admin.header(),admin.token()).delete("/api/admin/clients/"+id).then().statusCode(409);
+  given().cookie("JSESSIONID",admin.cookie()).header(admin.header(),admin.token()).contentType("application/json").body("{").patch("/api/admin/clients/"+id).then().statusCode(400);
+  var events=given().cookie("JSESSIONID",admin.cookie()).get("/api/admin/audit").then().statusCode(200).extract().body().asString();
+  org.junit.jupiter.api.Assertions.assertTrue(events.contains("CONSULTATION_COMPTE"));
+  org.junit.jupiter.api.Assertions.assertTrue(events.contains("ARCHIVAGE_CLIENT"));
+  org.junit.jupiter.api.Assertions.assertTrue(events.contains("REQUETE_INVALIDE"));
+  org.junit.jupiter.api.Assertions.assertFalse(events.contains("DemoClient123!"));
+ }
+
 }

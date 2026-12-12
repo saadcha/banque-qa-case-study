@@ -12,6 +12,7 @@ class AdminService {
  private final CompteRepository comptes; private final VirementRepository virements; private final AuditRepository audit; private final UtilisateurRepository utilisateurs; private final PasswordEncoder encoder; private final DemandeEnAttenteRepository demandes;
  AdminService(CompteRepository c,VirementRepository v,AuditRepository a,UtilisateurRepository utilisateurs,PasswordEncoder encoder,DemandeEnAttenteRepository demandes){comptes=c;virements=v;audit=a;this.utilisateurs=utilisateurs;this.encoder=encoder;this.demandes=demandes;}
  record CompteAdmin(Long id,String proprietaire,String nom,String statut,String solde,String devise) {}
+ record DetailCompte(CompteAdmin compte, boolean clientActif, List<VirementAdmin> operations) {}
  record VirementAdmin(Long id,Long sourceId,Long destinationId,String montant,String date,String statut) {}
  record Evenement(Long id,String acteur,String action,Long compteId,Long clientId,String resultat,String date) {}
  record StatusRequest(String statut) {}
@@ -49,6 +50,12 @@ class AdminService {
   u.actif=false;audit.save(new AuditEvent(acteur,"ARCHIVAGE_CLIENT",null,u.id,"SUCCES"));
  }
  @Transactional(readOnly=true) List<CompteAdmin> comptes() {return comptes.findAll().stream().map(c->new CompteAdmin(c.id,c.proprietaire.getEmail(),c.nom,c.statut,c.solde.toPlainString(),"MAD")).toList();}
+ @Transactional(readOnly=true) DetailCompte detailCompte(Long id){
+  var c=comptes.findById(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Compte introuvable."));
+  var compte=new CompteAdmin(c.id,c.proprietaire.getEmail(),c.nom,c.statut,c.solde.toPlainString(),"MAD");
+  var operations=virements.historique(id).stream().map(v->new VirementAdmin(v.id,v.source.getId(),v.destination.getId(),v.montant.toPlainString(),v.date.toString(),"EFFECTUE")).toList();
+  return new DetailCompte(compte,c.proprietaire.isActif(),operations);
+ }
  @Transactional(readOnly=true) List<VirementAdmin> virements() {return virements.findAll().stream().map(v->new VirementAdmin(v.id,v.source.getId(),v.destination.getId(),v.montant.toPlainString(),v.date.toString(),"EFFECTUE")).toList();}
  @Transactional(readOnly=true) List<Evenement> audit(){return audit.findAll().stream().map(e->new Evenement(e.id,e.acteur,e.action,e.compteId,e.clientId,e.resultat,e.date.toString())).toList();}
  @Transactional void modifierStatut(String acteur,Long id,StatusRequest demande){

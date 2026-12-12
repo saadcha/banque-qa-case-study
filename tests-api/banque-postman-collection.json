@@ -238,6 +238,37 @@
           "response": []
         },
         {
+          "name": "Détail admin interdit au client",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/accounts/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "accounts",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
           "name": "Montant nul refusé",
           "event": [
             {
@@ -577,7 +608,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set('clientAId', pm.response.json().find(c => c.email === 'client.a@example.test').id);"
                 ]
               }
             }
@@ -594,6 +626,105 @@
                 "api",
                 "admin",
                 "clients"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Détail du compte 1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Solde et historique présents', () => { pm.expect(pm.response.json().compte.id).to.eql(1); pm.expect(pm.response.json().operations).to.be.an('array'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/accounts/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "accounts",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Compte introuvable",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/accounts/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "accounts",
+                "999999"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Archivage refusé si solde non nul",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "{{csrfHeader}}",
+                "value": "{{csrf}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/clients/{{clientAId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "clients",
+                "{{clientAId}}"
               ]
             }
           },
@@ -649,6 +780,93 @@
             "body": {
               "mode": "raw",
               "raw": "{\"nom\": \"Client Postman\", \"email\": \"{{nouveauEmail}}\", \"motDePasse\": \"DemoPostman123!\"}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Doublon de client refusé",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "{{csrfHeader}}",
+                "value": "{{csrf}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/clients",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "clients"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nom\":\"Doublon\",\"email\":\"{{nouveauEmail}}\",\"motDePasse\":\"DemoPostman123!\"}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "JSON invalide refusé",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "{{csrfHeader}}",
+                "value": "{{csrf}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/clients/{{nouveauId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "clients",
+                "{{nouveauId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{"
             }
           },
           "response": []
@@ -734,6 +952,42 @@
           "response": []
         },
         {
+          "name": "Second archivage refusé",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "{{csrfHeader}}",
+                "value": "{{csrf}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/clients/{{nouveauId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "clients",
+                "{{nouveauId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
           "name": "Journal audit",
           "event": [
             {
@@ -742,7 +996,8 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
-                  "pm.test('Événements accessibles', () => pm.expect(pm.response.json()).to.be.an('array'));"
+                  "pm.test('Événements accessibles', () => pm.expect(pm.response.json()).to.be.an('array'));",
+                  "pm.test('Échecs et consultations tracés', () => { const e=pm.response.json(); pm.expect(e.some(x=>x.action==='CONSULTATION_COMPTE' && x.resultat==='SUCCES')).to.be.true; pm.expect(e.some(x=>x.action==='ARCHIVAGE_CLIENT' && x.resultat==='ECHEC')).to.be.true; pm.expect(e.some(x=>x.action==='REQUETE_INVALIDE')).to.be.true; });"
                 ]
               }
             }

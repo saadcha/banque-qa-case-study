@@ -22,6 +22,7 @@ Toutes les routes ci-dessous sont des propositions ; codes et schémas seront fi
 | GET | `/api/accounts/{id}/transactions` | Client propriétaire : historique |
 | POST | `/api/transfers` | Client : créer un virement, en-tête `Idempotency-Key` obligatoire |
 | GET | `/api/admin/accounts` | Administrateur : liste des comptes |
+| GET | `/api/admin/accounts/{id}` | Administrateur : détail et historique du compte |
 | PATCH | `/api/admin/accounts/{id}/status` | Administrateur : modifier le statut |
 | GET | `/api/admin/transfers` | Administrateur : superviser les virements |
 
@@ -32,3 +33,5 @@ Implémentés : `GET /api/health`, `GET /api/csrf`, `POST /api/auth/login` (form
 
 ## Migrations et clients fictifs
 Flyway gère trois migrations H2 : V1 initialise le schéma, V2 ajoute le nom des utilisateurs, V3 ajoute le statut client et la cible d’audit ; Hibernate valide le résultat. Une base antérieure non vide nécessite une sauvegarde et une initialisation Flyway explicite après vérification du schéma V1 (voir README). Un administrateur peut lister et créer des clients fictifs en `.test` ; chaque nouveau client reçoit un compte actif à 0 MAD. Un administrateur peut modifier un client ou l’archiver (suppression logique) si les soldes sont nuls et qu’aucune demande ne reste ouverte ; ses comptes sont désactivés et les données conservées.
+
+Le détail administrateur contient le propriétaire fictif, statut, solde et opérations ; chaque consultation autorisée ou échec 404 est tracé. Les clients archivés ne peuvent pas être réactivés dans cette version. Voir README pour les données conservées et les limites.
