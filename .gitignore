@@ -5,3 +5,5 @@ frontend/dist/
 *.log
 
 backend/data/
+frontend/test-results/
+frontend/playwright-report/

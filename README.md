@@ -28,13 +28,16 @@ Ouvrir l'adresse affichée par Vite (normalement http://localhost:5173). En dév
 Tests backend : `cd backend && mvn test`. Compilation frontend : `cd frontend && npm ci && npm run build`.
 
 ## Virement de démonstration
-Connectez-vous avec le compte client A, puis utilisez le numéro de compte destinataire fictif `3` (client B). Le montant maximal est de 10 000 MAD, sous réserve du solde. En cas de réponse incertaine, réessayez avec le même bouton : la demande et sa clé sont conservées dans le stockage de cet onglet après rechargement. Le stockage peut disparaître à la fermeture de l’onglet, et n’est pas partagé entre appareils : vérifiez toujours l’historique avant d’effacer la demande ou d’en créer une autre.
+Connectez-vous avec le compte client A, puis utilisez le numéro de compte destinataire fictif `3` (client B). Le montant maximal est de 10 000 MAD, sous réserve du solde. Les demandes de virement et leur résultat sont conservés côté serveur. Après reconnexion, même sur un autre appareil, retrouvez la demande pour la confirmer ou consulter son résultat. Le serveur évite un double débit lors des reprises ; vérifiez l’historique avant d’annuler une demande ou d’en créer une autre.
 
 ## Administration de démonstration
 Identifiants locaux : `admin@example.test` / `DemoAdmin123!`. L’administrateur peut consulter les comptes et virements, activer ou désactiver un compte et consulter le journal persistant : connexions, déconnexions, accès refusés, virements et changements de statut, succès ou échecs selon les cas traités. Il ne stocke ni mot de passe ni clé de requête. Les requêtes rejetées avant les contrôleurs (par exemple JSON mal formé) ne sont pas toutes couvertes. Ce journal local n’est ni inviolable, ni une solution d’audit de production.
 
 ## CI
-Le workflow `.github/workflows/ci.yml` prévoit les tests Maven et la compilation React. Il lance les tests backend et compile le frontend ; aucun test E2E navigateur n’y est encore intégré.
+Le workflow `.github/workflows/ci.yml` prévoit les tests Maven et la compilation React. Il lance les tests backend, compile le frontend et teste les parcours navigateur avec Playwright et Chromium.
 
 ## Données locales
 La base H2 est initialisée une seule fois et conservée dans `backend/data/`. L’arrêter avant toute sauvegarde ou suppression du fichier. Ne pas y stocker de données réelles ; la perte du dossier entraîne la perte des données locales. Le schéma est maintenu automatiquement pour la démo, sans système de migrations.
+
+## Tests navigateur
+`cd frontend && npm ci && npx playwright install chromium && npm run test:e2e`. Les tests démarrent leur propre API (base en mémoire) et frontend sur les ports 8082 et 5174 ; Maven et Java 21 doivent être disponibles. Ils n’utilisent pas la base de démonstration.
