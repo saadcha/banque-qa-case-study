@@ -4,6 +4,51 @@
 
 Simulation bancaire pour portfolio QA. Aucune connexion à une vraie banque et aucun fonds réel. Le projet est en construction.
 
+## Projet en bref
+
+Ce projet de portfolio QA junior simule une banque en **MAD**, sans argent ni données réels. Il permet de tester des parcours client et administrateur, avec un plafond fictif de **10 000 MAD par virement**. L'application et les tests ont été construits avec l'aide d'un assistant IA ; les résultats automatiques ci-dessous ne sont pas une campagne manuelle.
+
+### Aperçu de l'application
+Captures produites avec Playwright sur une base H2 en mémoire isolée et des données fictives. Le détail administrateur montre un virement de démonstration de 100 MAD ; ce n'est pas une preuve de test manuel.
+
+<details><summary>Connexion</summary>
+
+![Page de connexion de la banque fictive](docs/captures/01-connexion.png)
+</details>
+
+<details><summary>Comptes et parcours client</summary>
+
+![Espace client et comptes fictifs](docs/captures/02-espace-client.png)
+</details>
+
+<details open><summary>Détail du compte administrateur</summary>
+
+![Détail administrateur avec virement de démonstration](docs/captures/03-detail-administrateur.png)
+</details>
+
+### Démarche QA et risques prioritaires
+- **P0 — argent fictif :** préserver les soldes, empêcher le découvert et les doubles virements ; tester les rejets, la concurrence et l'idempotence.
+- **P0 — sécurité :** vérifier les rôles, la session, le CSRF et l'accès aux comptes d'autrui, à la fois côté API et interface.
+- **P1 — traçabilité et reprise :** examiner l'historique, l'audit, la persistance et la réaction à des erreurs simulées.
+- Les documents de stratégie, plan, cas et traçabilité sont des **supports de campagne**. Les tests manuels et rapports d'anomalies produit restent à exécuter et à remplir avec des preuves réelles.
+
+### Outils et résultats observés
+| Niveau | Outils | Exemple de résultat réel |
+|---|---|---|
+| API, intégration, concurrence | Java 21, Spring Boot, JUnit, RestAssured, H2, Maven | 30 tests backend réussis dans la [CI du commit `a3ee018`](https://github.com/saadcha/banque-qa-case-study/actions/runs/48982911327). |
+| Navigateur | React, Playwright, Selenium Java | Dans ce même run : 5 tests Playwright et 3 Selenium réussis ; compilation React réussie. |
+| Collection API | Postman / Newman | Sur une base mémoire isolée : 27 requêtes et 34 assertions réussies. [Journal de cette exécution](docs/preuves/newman-execution.txt). |
+| Livraison | Git, GitHub Actions, Flyway | Tests et build automatisés ; migrations H2 versionnées. |
+
+Les chiffres sont ceux de ces **exécutions précises**, pas une couverture complète ni la preuve que la version actuelle est exempte d'anomalies. Le [badge CI](https://github.com/saadcha/banque-qa-case-study/actions/workflows/ci.yml) permet de consulter les runs plus récents. Les captures sont issues d'une [exécution dédiée](https://github.com/saadcha/banque-qa-case-study/actions/runs/48984303361).
+
+### Anomalies et incidents observés
+- **Incident de test automatisé corrigé :** un sélecteur Playwright correspondait à plusieurs éléments après la création d'un client ; la [CI a échoué](https://github.com/saadcha/banque-qa-case-study/actions/runs/48923446773), puis le [sélecteur a été rendu exact](https://github.com/saadcha/banque-qa-case-study/commit/29c91e31c39392793cf670d0626acf5241f2f971) et la [CI suivante a réussi](https://github.com/saadcha/banque-qa-case-study/actions/runs/48923584480). C'est un problème du test, pas une anomalie fonctionnelle prouvée du produit.
+- **Anomalies fonctionnelles manuelles :** campagne non encore exécutée ; aucun bug manuel n'est revendiqué. Utiliser le [modèle de rapport](qa-documentation/04-modele-rapport-bug.md) pour documenter les découvertes futures.
+
+### Limites principales
+H2 en mémoire et pannes injectées ne remplacent pas des tests de charge, de panne réelle ou multi-instance. L'audit n'est ni exhaustif ni inviolable. L'archivage conserve les données et ne constitue pas un effacement ; il n'y a pas de réactivation client. Aucune sécurité, conformité réglementaire ou aptitude à la production n'est garantie. Pour préparer l'entretien : [fiche de présentation](docs/fiche-entretien.md).
+
 ## État actuel
 React/Vite et API Spring Boot : connexion et déconnexion par session, protection CSRF, liste des comptes du client connecté et base H2 sur fichier avec données fictives, conservées au redémarrage. Virements internes, historique et première interface administrateur sont disponibles ; la création, la modification et l’archivage logique des clients fictifs sont disponibles ; le détail des comptes et de leurs opérations est accessible à l’administrateur. La base locale se trouve dans `backend/data/`, exclu de Git ; les tests utilisent une base en mémoire distincte. Ce n'est pas une application de production.
 

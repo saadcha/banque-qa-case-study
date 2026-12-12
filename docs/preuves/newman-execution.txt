@@ -1,0 +1,141 @@
+newman
+
+Banque fictive — parcours API QA
+
+❏ 01 — Santé
+↳ Santé API
+  GET http://127.0.0.1:8085/api/health [200 OK, 349B, 106ms]
+  ✓  HTTP 200
+  ✓  Service répond
+
+❏ 02 — Client et virement
+↳ Récupérer CSRF
+  GET http://127.0.0.1:8085/api/csrf [200 OK, 499B, 17ms]
+  ✓  HTTP 200
+
+↳ Connexion
+  POST http://127.0.0.1:8085/api/auth/login [204 No Content, 371B, 287ms]
+  ✓  HTTP 204
+
+↳ Récupérer CSRF
+  GET http://127.0.0.1:8085/api/csrf [200 OK, 410B, 7ms]
+  ✓  HTTP 200
+
+↳ Mes comptes
+  GET http://127.0.0.1:8085/api/accounts [200 OK, 499B, 27ms]
+  ✓  HTTP 200
+  ✓  Comptes retournés
+
+↳ Administration interdite au client
+  GET http://127.0.0.1:8085/api/admin/clients [403 Forbidden, 447B, 22ms]
+  ✓  HTTP 403
+
+↳ Détail admin interdit au client
+  GET http://127.0.0.1:8085/api/admin/accounts/1 [403 Forbidden, 450B, 8ms]
+  ✓  HTTP 403
+
+↳ Montant nul refusé
+  POST http://127.0.0.1:8085/api/transfers [400 Bad Request, 418B, 69ms]
+  ✓  HTTP 400
+
+↳ Virement fictif 1 MAD
+  POST http://127.0.0.1:8085/api/transfers [200 OK, 450B, 41ms]
+  ✓  HTTP 200
+
+↳ Rejouer le même virement
+  POST http://127.0.0.1:8085/api/transfers [200 OK, 447B, 21ms]
+  ✓  HTTP 200
+  ✓  Même référence, pas de doublon
+
+↳ Historique compte 1
+  GET http://127.0.0.1:8085/api/accounts/1/transactions [200 OK, 449B, 17ms]
+  ✓  HTTP 200
+
+↳ Déconnexion client
+  POST http://127.0.0.1:8085/api/auth/logout [204 No Content, 282B, 5ms]
+  ✓  HTTP 204
+
+❏ 03 — Administration
+↳ Récupérer CSRF
+  GET http://127.0.0.1:8085/api/csrf [200 OK, 499B, 4ms]
+  ✓  HTTP 200
+
+↳ Connexion
+  POST http://127.0.0.1:8085/api/auth/login [204 No Content, 371B, 98ms]
+  ✓  HTTP 204
+
+↳ Récupérer CSRF
+  GET http://127.0.0.1:8085/api/csrf [200 OK, 410B, 7ms]
+  ✓  HTTP 200
+
+↳ Liste des clients
+  GET http://127.0.0.1:8085/api/admin/clients [200 OK, 519B, 13ms]
+  ✓  HTTP 200
+
+↳ Détail du compte 1
+  GET http://127.0.0.1:8085/api/admin/accounts/1 [200 OK, 615B, 20ms]
+  ✓  HTTP 200
+  ✓  Solde et historique présents
+
+↳ Compte introuvable
+  GET http://127.0.0.1:8085/api/admin/accounts/999999 [404 Not Found, 455B, 11ms]
+  ✓  HTTP 404
+
+↳ Archivage refusé si solde non nul
+  DELETE http://127.0.0.1:8085/api/admin/clients/1 [409 Conflict, 447B, 24ms]
+  ✓  HTTP 409
+
+↳ Créer un client fictif
+  POST http://127.0.0.1:8085/api/admin/clients [201 Created, 446B, 104ms]
+  ✓  HTTP 201
+  ✓  Aucun mot de passe exposé
+
+↳ Doublon de client refusé
+  POST http://127.0.0.1:8085/api/admin/clients [409 Conflict, 445B, 14ms]
+  ✓  HTTP 409
+
+↳ JSON invalide refusé
+  PATCH http://127.0.0.1:8085/api/admin/clients/4 [400 Bad Request, 345B, 14ms]
+  ✓  HTTP 400
+
+↳ Modifier le client
+  PATCH http://127.0.0.1:8085/api/admin/clients/4 [200 OK, 442B, 16ms]
+  ✓  HTTP 200
+
+↳ Archiver le client à solde nul
+  DELETE http://127.0.0.1:8085/api/admin/clients/4 [204 No Content, 282B, 14ms]
+  ✓  HTTP 204
+
+↳ Second archivage refusé
+  DELETE http://127.0.0.1:8085/api/admin/clients/4 [404 Not Found, 449B, 11ms]
+  ✓  HTTP 404
+
+↳ Journal audit
+  GET http://127.0.0.1:8085/api/admin/audit [200 OK, 3.25kB, 12ms]
+  ✓  HTTP 200
+  ✓  Événements accessibles
+  ✓  Échecs et consultations tracés
+
+↳ Déconnexion admin
+  POST http://127.0.0.1:8085/api/auth/logout [204 No Content, 282B, 4ms]
+  ✓  HTTP 204
+
+┌─────────────────────────┬───────────────────┬──────────────────┐
+│                         │          executed │           failed │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              iterations │                 1 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│                requests │                27 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│            test-scripts │                27 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│      prerequest-scripts │                 2 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              assertions │                34 │                0 │
+├─────────────────────────┴───────────────────┴──────────────────┤
+│ total run duration: 1480ms                                     │
+├────────────────────────────────────────────────────────────────┤
+│ total data received: 5.21kB (approx)                           │
+├────────────────────────────────────────────────────────────────┤
+│ average response time: 36ms [min: 4ms, max: 287ms, s.d.: 57ms] │
+└────────────────────────────────────────────────────────────────┘

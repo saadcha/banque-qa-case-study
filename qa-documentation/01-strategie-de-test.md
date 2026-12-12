@@ -7,7 +7,7 @@
 
 **Dans le périmètre actuel :** authentification et session, rôles, liste de comptes, virements internes, demandes en attente et reprise, historique, administration des statuts, journal d'audit, persistance, interface et parcours responsive de base.
 
-**Hors périmètre ou non disponible :** vraies banques, paiements externes, cartes, crédits, frais et données réelles ; suppression physique de clients, page de détail de compte, route API dédiée au détail et pagination ne sont pas encore disponibles. Tester les fonctions absentes après leur implémentation, pas comme si elles existaient déjà.
+**Hors périmètre ou non disponible :** vraies banques, paiements externes, cartes, crédits, frais et données réelles ; suppression physique de clients et pagination ne sont pas encore disponibles ; le détail d’un compte est disponible pour l’administrateur, pas comme route dédiée client. Tester les fonctions absentes après leur implémentation, pas comme si elles existaient déjà.
 
 ## 2. Risques et ordre de priorité
 | Priorité | Risque métier ou technique | Impact | Couverture recherchée |
@@ -24,19 +24,19 @@
 1. **Lecture des exigences** : identifier attendu, préconditions et ambiguïtés avant toute exécution.
 2. **Smoke test manuel** : application disponible, connexion, affichage des comptes, parcours nominal et déconnexion.
 3. **Tests fonctionnels et exploratoires** : classes d'équivalence, limites, scénarios négatifs, comportements après erreur et changements de rôle.
-4. **Tests API** : vérifier le serveur indépendamment de React, notamment contrôle des droits, protection CSRF et idempotence. Utiliser Postman ou curl ; aucune collection Postman n'est encore livrée.
+4. **Tests API** : vérifier le serveur indépendamment de React, notamment contrôle des droits, protection CSRF et idempotence. Utiliser la collection Postman fournie ou curl, sur une base isolée.
 5. **Tests techniques ciblés** : concurrence et persistance avec tests contrôlés ; ne pas conclure à une sécurité exhaustive sur la base de quelques essais.
 6. **Régression** : après correction, rejouer le scénario de l'anomalie et les scénarios liés ; conserver les preuves et identifier le commit testé.
 
 ## 4. Automatisation existante et lacunes
-Au dernier run CI connu [48921452708](https://github.com/saadcha/banque-qa-case-study/actions/runs/48921452708), 16 tests backend et 3 scénarios navigateur Playwright sont passés, en plus de la compilation React. Ce résultat concerne ce run et sa version, pas une campagne manuelle. Vérifier la CI du commit courant avant toute conclusion.
+Exemple de run CI [48982911327](https://github.com/saadcha/banque-qa-case-study/actions/runs/48982911327) : 30 tests backend, 5 parcours Playwright et 3 Selenium réussis ; compilation React réussie. Ce résultat concerne ce run et sa version, pas une campagne manuelle. Vérifier la CI du commit courant avant toute conclusion.
 
-Les 3 E2E couvrent : échec de connexion ; préparation d'un virement puis reprise dans un second contexte navigateur ; administration et désactivation d'un compte. Les tests backend couvrent notamment authentification, autorisations, audit, persistance, idempotence et concurrence, sans constituer une couverture exhaustive. Des tests API RestAssured et une collection Postman sont disponibles ; leur couverture reste à élargir.
+L'automatisation couvre notamment authentification, autorisations, audit partiel, persistance, idempotence, concurrence, pannes injectées et parcours UI. Une collection Postman et des tests RestAssured sont disponibles. La couverture n'est pas exhaustive : notamment charge, panne réelle et campagne manuelle restent à traiter.
 
 ## 5. Niveaux, environnements et preuves
 - **Unitaires / intégration :** Maven, base H2 de test isolée.
 - **API :** requêtes authentifiées sur une base de campagne isolée ; journaliser statut HTTP, corps pertinent et identifiants de cas, en masquant secrets et cookies.
-- **UI :** navigateur sur l'aperçu ou instance dédiée ; tests manuels et Playwright en CI.
+- **UI :** navigateur sur l'aperçu ou instance dédiée ; tests manuels, Playwright et Selenium en CI.
 - **Persistance :** base H2 fichier isolée ; les tests Playwright utilisent une base en mémoire et ne valident pas à eux seuls la persistance après redémarrage.
 
 Captures, réponses et notes doivent indiquer date, environnement, version/commit, données de test et résultat réel. Ne jamais archiver mot de passe, cookie de session, jeton CSRF ni autres secrets dans une preuve.
