@@ -55,7 +55,7 @@ test('administrateur crée un client fictif qui peut se connecter', async ({page
   await page.getByLabel('Mot de passe de démonstration (12 caractères minimum)').fill('MotDePasse123!');
   await page.getByRole('button',{name:'Créer le client'}).click();
   await expect(page.getByRole('status')).toContainText('Client fictif créé');
-  await expect(page.getByText('client.qa@example.test')).toBeVisible();
+  await expect(page.getByText('client.qa@example.test', {exact:true})).toBeVisible();
   const context=await browser.newContext();const other=await context.newPage();
   try {await login(other,'client.qa@example.test','MotDePasse123!');await expect(other.getByRole('heading',{name:'Mes comptes'})).toBeVisible();await expect(other.locator('.account').first()).toContainText('0,00');} finally {await context.close();}
 });
