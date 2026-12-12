@@ -41,3 +41,11 @@ La base H2 est initialisée une seule fois et conservée dans `backend/data/`. L
 
 ## Tests navigateur
 `cd frontend && npm ci && npx playwright install chromium && npm run test:e2e`. Les tests démarrent leur propre API (base en mémoire) et frontend sur les ports 8082 et 5174 ; Maven et Java 21 doivent être disponibles. Ils n’utilisent pas la base de démonstration.
+
+## Documentation QA
+- [Stratégie de test basée sur les risques](qa-documentation/01-strategie-de-test.md)
+- [Plan de campagne et environnement isolé](qa-documentation/02-plan-de-test.md)
+- [Matrice de traçabilité initiale](qa-documentation/03-tracabilite.md)
+- [Modèle de rapport d’anomalie](qa-documentation/04-modele-rapport-bug.md)
+
+Les cas manuels sont préparés, pas encore exécutés.

@@ -7,3 +7,5 @@ frontend/dist/
 backend/data/
 frontend/test-results/
 frontend/playwright-report/
+
+backend/data-campagne/

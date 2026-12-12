@@ -1,6 +1,6 @@
 # Banque fictive — Écrans React et premiers cas de test
 
-**Version 0.1 — conception avant développement.** Les cas ci-dessous sont à exécuter plus tard : aucun résultat n'est encore revendiqué. Référence : `cadrage-et-regles-metier.md`.
+**Version 0.1 — document initial de conception.** Certains écrans et routes décrits ci-dessous ne sont pas encore implémentés. Voir `qa-documentation/02-plan-de-test.md` et `qa-documentation/03-tracabilite.md` pour les écarts actuels. Les cas manuels restent non exécutés ; aucun résultat manuel n'est revendiqué. Référence : `cadrage-et-regles-metier.md`.
 
 ## 1. Écrans prévus
 
