@@ -5,7 +5,7 @@
 Simulation bancaire pour portfolio QA. Aucune connexion à une vraie banque et aucun fonds réel. Le projet est en construction.
 
 ## État actuel
-React/Vite et API Spring Boot : connexion et déconnexion par session, protection CSRF, liste des comptes du client connecté et base H2 sur fichier avec données fictives, conservées au redémarrage. Virements internes, historique et première interface administrateur sont disponibles ; détail des comptes et gestion des clients restent à construire. La base locale se trouve dans `backend/data/`, exclu de Git ; les tests utilisent une base en mémoire distincte. Ce n'est pas une application de production.
+React/Vite et API Spring Boot : connexion et déconnexion par session, protection CSRF, liste des comptes du client connecté et base H2 sur fichier avec données fictives, conservées au redémarrage. Virements internes, historique et première interface administrateur sont disponibles ; la liste et la création de clients fictifs sont disponibles ; le détail des comptes et la modification ou suppression des clients restent à construire. La base locale se trouve dans `backend/data/`, exclu de Git ; les tests utilisent une base en mémoire distincte. Ce n'est pas une application de production.
 
 Compte de démonstration : `client.a@example.test` / `DemoClient123!`. Ces identifiants publics sont uniquement destinés à la démo locale. Voir `architecture-et-api.md` et les documents de cadrage.
 
@@ -31,13 +31,16 @@ Tests backend : `cd backend && mvn test`. Compilation frontend : `cd frontend &&
 Connectez-vous avec le compte client A, puis utilisez le numéro de compte destinataire fictif `3` (client B). Le montant maximal est de 10 000 MAD, sous réserve du solde. Les demandes de virement et leur résultat sont conservés côté serveur. Après reconnexion, même sur un autre appareil, retrouvez la demande pour la confirmer ou consulter son résultat. Le serveur évite un double débit lors des reprises ; vérifiez l’historique avant d’annuler une demande ou d’en créer une autre.
 
 ## Administration de démonstration
-Identifiants locaux : `admin@example.test` / `DemoAdmin123!`. L’administrateur peut consulter les comptes et virements, activer ou désactiver un compte et consulter le journal persistant : connexions, déconnexions, accès refusés, virements et changements de statut, succès ou échecs selon les cas traités. Il ne stocke ni mot de passe ni clé de requête. Les requêtes rejetées avant les contrôleurs (par exemple JSON mal formé) ne sont pas toutes couvertes. Ce journal local n’est ni inviolable, ni une solution d’audit de production.
+Identifiants locaux : `admin@example.test` / `DemoAdmin123!`. L’administrateur peut créer et consulter des clients fictifs (adresse en `.test` et mot de passe de 12 caractères minimum), consulter les comptes et virements, activer ou désactiver un compte et consulter le journal persistant : connexions, déconnexions, accès refusés, virements et changements de statut, succès ou échecs selon les cas traités. Il ne stocke ni mot de passe ni clé de requête. Les requêtes rejetées avant les contrôleurs (par exemple JSON mal formé) ne sont pas toutes couvertes. Ce journal local n’est ni inviolable, ni une solution d’audit de production.
 
 ## CI
 Le workflow `.github/workflows/ci.yml` prévoit les tests Maven et la compilation React. Il lance les tests backend, compile le frontend et teste les parcours navigateur avec Playwright et Chromium.
 
 ## Données locales
-La base H2 est initialisée une seule fois et conservée dans `backend/data/`. L’arrêter avant toute sauvegarde ou suppression du fichier. Ne pas y stocker de données réelles ; la perte du dossier entraîne la perte des données locales. Le schéma est maintenu automatiquement pour la démo, sans système de migrations.
+La base H2 est initialisée une seule fois et conservée dans `backend/data/`. L’arrêter avant toute sauvegarde ou suppression du fichier. Ne pas y stocker de données réelles ; la perte du dossier entraîne la perte des données locales. Le schéma H2 est versionné avec Flyway (`backend/src/main/resources/db/migration`) et validé par Hibernate au démarrage. Les scripts visent H2, pas une base de production.
+
+### Ancienne base sans historique Flyway
+La migration automatique à partir d'une base non vide est **désactivée par défaut**, pour éviter de considérer à tort un schéma inconnu comme compatible. Pour conserver une ancienne base de cette démo : arrêter l'application ; sauvegarder le fichier de base ; vérifier que le schéma correspond à V1 ; tester d'abord sur une copie ; puis démarrer une seule fois avec `SPRING_FLYWAY_BASELINE_ON_MIGRATE=true`. Flyway marque V1 comme point de départ et applique V2 ; Hibernate valide ensuite le schéma. Ne jamais activer ce réglage sur une base inconnue ou réelle. Les comptes existants reçoivent un nom neutre dans V2. En cas de doute, conserver la sauvegarde et ne pas procéder.
 
 ## Tests navigateur
 `cd frontend && npm ci && npx playwright install chromium && npm run test:e2e`. Les tests démarrent leur propre API (base en mémoire) et frontend sur les ports 8082 et 5174 ; Maven et Java 21 doivent être disponibles. Ils n’utilisent pas la base de démonstration.

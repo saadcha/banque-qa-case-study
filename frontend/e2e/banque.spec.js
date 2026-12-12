@@ -46,3 +46,16 @@ test('administrateur consulte et désactive un compte', async ({page}) => {
   await expect(row).toContainText('DESACTIVE');
   await expect(page.getByText('STATUT_DESACTIVE', {exact:false}).first()).toBeVisible();
 });
+
+test('administrateur crée un client fictif qui peut se connecter', async ({page, browser}) => {
+  await login(page,'admin@example.test','DemoAdmin123!');
+  await expect(page.getByRole('heading',{name:'Supervision'})).toBeVisible();
+  await page.getByLabel('Nom complet').fill('Client QA');
+  await page.getByLabel('Adresse e-mail fictive (.test)').fill('client.qa@example.test');
+  await page.getByLabel('Mot de passe de démonstration (12 caractères minimum)').fill('MotDePasse123!');
+  await page.getByRole('button',{name:'Créer le client'}).click();
+  await expect(page.getByRole('status')).toContainText('Client fictif créé');
+  await expect(page.getByText('client.qa@example.test')).toBeVisible();
+  const context=await browser.newContext();const other=await context.newPage();
+  try {await login(other,'client.qa@example.test','MotDePasse123!');await expect(other.getByRole('heading',{name:'Mes comptes'})).toBeVisible();await expect(other.locator('.account').first()).toContainText('0,00');} finally {await context.close();}
+});

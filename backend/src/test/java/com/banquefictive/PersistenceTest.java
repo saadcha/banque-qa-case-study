@@ -8,7 +8,7 @@ class PersistenceTest {
  @TempDir Path directory;
  @Test void soldeHistoriqueEtIdempotenceSurviventAuRedemarrage(){
   String db="jdbc:h2:file:"+directory.resolve("banque").toAbsolutePath()+";DB_CLOSE_ON_EXIT=FALSE";
-  String[] args={"--spring.datasource.url="+db,"--spring.jpa.hibernate.ddl-auto=update","--server.port=0","--logging.level.root=ERROR"};
+  String[] args={"--spring.datasource.url="+db,"--spring.jpa.hibernate.ddl-auto=validate","--server.port=0","--logging.level.root=ERROR"};
   Long id;
   try(var app=new SpringApplicationBuilder(BanqueApplication.class).registerShutdownHook(false).run(args)){
    var service=app.getBean(VirementService.class);

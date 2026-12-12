@@ -7,7 +7,7 @@
 
 **Dans le périmètre actuel :** authentification et session, rôles, liste de comptes, virements internes, demandes en attente et reprise, historique, administration des statuts, journal d'audit, persistance, interface et parcours responsive de base.
 
-**Hors périmètre ou non disponible :** vraies banques, paiements externes, cartes, crédits, frais et données réelles ; création de clients, page de détail de compte, route API dédiée au détail et pagination ne sont pas encore disponibles. Tester les fonctions absentes après leur implémentation, pas comme si elles existaient déjà.
+**Hors périmètre ou non disponible :** vraies banques, paiements externes, cartes, crédits, frais et données réelles ; modification et suppression de clients, page de détail de compte, route API dédiée au détail et pagination ne sont pas encore disponibles. Tester les fonctions absentes après leur implémentation, pas comme si elles existaient déjà.
 
 ## 2. Risques et ordre de priorité
 | Priorité | Risque métier ou technique | Impact | Couverture recherchée |
@@ -47,7 +47,7 @@ Captures, réponses et notes doivent indiquer date, environnement, version/commi
 **Sortie :** tous les P0 applicables exécutés et aucune anomalie P0/critique ouverte sans décision explicite ; P1 exécutés ou dérogations motivées ; tests de régression et CI vérifiés sur la version candidate ; bilan, preuves et risques résiduels documentés. Ces critères sont des objectifs, pas une déclaration de réussite.
 
 ## 7. Limites et décisions ouvertes
-- Le journal n'est pas inviolable et ne trace pas tous les rejets techniques ; les migrations de schéma sont à construire.
+- Le journal n'est pas inviolable et ne trace pas tous les rejets techniques ; les migrations Flyway sont limitées à H2 et nécessitent une procédure prudente pour les anciennes bases.
 - La reprise inter-appareil nécessite que les appareils puissent joindre le même serveur et que sa base soit conservée.
 - La règle RB-12 est plus ambitieuse que la couverture d'audit actuelle : documenter cet écart, puis décider de son traitement.
 - La valeur du plafond de 10 000 MAD et la devise MAD sont des choix fictifs validés ; les scénarios à fort solde nécessitent un jeu de données dédié.
