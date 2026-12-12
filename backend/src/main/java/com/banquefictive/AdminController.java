@@ -16,6 +16,14 @@ class AdminController {
   catch(org.springframework.dao.DataIntegrityViolationException ex){audit.echec(p.getName(),"CREATION_CLIENT",null);throw new org.springframework.web.server.ResponseStatusException(HttpStatus.CONFLICT,"Client déjà existant.");}
   catch(RuntimeException ex){audit.echec(p.getName(),"CREATION_CLIENT",null);throw ex;}
  }
+ @PatchMapping("/clients/{id}") AdminService.ClientDto modifier(Principal p,@PathVariable Long id,@RequestBody AdminService.ModificationClient d){
+  try{return admin.modifierClient(p.getName(),id,d);}
+  catch(org.springframework.dao.DataIntegrityViolationException ex){audit.echecClient(p.getName(),"MODIFICATION_CLIENT",id);throw new org.springframework.web.server.ResponseStatusException(HttpStatus.CONFLICT,"Adresse déjà utilisée.");}
+  catch(RuntimeException ex){audit.echecClient(p.getName(),"MODIFICATION_CLIENT",id);throw ex;}
+ }
+ @DeleteMapping("/clients/{id}") @ResponseStatus(HttpStatus.NO_CONTENT) void archiver(Principal p,@PathVariable Long id){
+  try{admin.archiverClient(p.getName(),id);}catch(RuntimeException ex){audit.echecClient(p.getName(),"ARCHIVAGE_CLIENT",id);throw ex;}
+ }
  @GetMapping("/accounts") List<AdminService.CompteAdmin> accounts(){return admin.comptes();}
  @GetMapping("/transfers") List<AdminService.VirementAdmin> transfers(){return admin.virements();}
  @GetMapping("/audit") List<AdminService.Evenement> audit(){return admin.audit();}

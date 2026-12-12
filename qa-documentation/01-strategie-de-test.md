@@ -7,7 +7,7 @@
 
 **Dans le périmètre actuel :** authentification et session, rôles, liste de comptes, virements internes, demandes en attente et reprise, historique, administration des statuts, journal d'audit, persistance, interface et parcours responsive de base.
 
-**Hors périmètre ou non disponible :** vraies banques, paiements externes, cartes, crédits, frais et données réelles ; modification et suppression de clients, page de détail de compte, route API dédiée au détail et pagination ne sont pas encore disponibles. Tester les fonctions absentes après leur implémentation, pas comme si elles existaient déjà.
+**Hors périmètre ou non disponible :** vraies banques, paiements externes, cartes, crédits, frais et données réelles ; suppression physique de clients, page de détail de compte, route API dédiée au détail et pagination ne sont pas encore disponibles. Tester les fonctions absentes après leur implémentation, pas comme si elles existaient déjà.
 
 ## 2. Risques et ordre de priorité
 | Priorité | Risque métier ou technique | Impact | Couverture recherchée |
@@ -31,7 +31,7 @@
 ## 4. Automatisation existante et lacunes
 Au dernier run CI connu [48921452708](https://github.com/saadcha/banque-qa-case-study/actions/runs/48921452708), 16 tests backend et 3 scénarios navigateur Playwright sont passés, en plus de la compilation React. Ce résultat concerne ce run et sa version, pas une campagne manuelle. Vérifier la CI du commit courant avant toute conclusion.
 
-Les 3 E2E couvrent : échec de connexion ; préparation d'un virement puis reprise dans un second contexte navigateur ; administration et désactivation d'un compte. Les tests backend couvrent notamment authentification, autorisations, audit, persistance, idempotence et concurrence, sans constituer une couverture exhaustive. Les tests API RestAssured et collection Postman du projet bancaire sont encore à créer.
+Les 3 E2E couvrent : échec de connexion ; préparation d'un virement puis reprise dans un second contexte navigateur ; administration et désactivation d'un compte. Les tests backend couvrent notamment authentification, autorisations, audit, persistance, idempotence et concurrence, sans constituer une couverture exhaustive. Des tests API RestAssured et une collection Postman sont disponibles ; leur couverture reste à élargir.
 
 ## 5. Niveaux, environnements et preuves
 - **Unitaires / intégration :** Maven, base H2 de test isolée.

@@ -16,14 +16,15 @@ import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
 class SecurityConfig {
     @Bean PasswordEncoder passwordEncoder() { return new BCryptPasswordEncoder(); }
     @Bean UserDetailsService users(UtilisateurRepository repo) {
-        return email -> repo.findByEmail(email).map(u -> User.withUsername(u.email).password(u.motDePasseHash).roles(u.role).build())
+        return email -> repo.findByEmail(email).map(u -> User.withUsername(u.email).password(u.motDePasseHash).roles(u.role).disabled(!u.actif).build())
             .orElseThrow(() -> new UsernameNotFoundException("Utilisateur introuvable"));
     }
     @Bean DaoAuthenticationProvider authenticationProvider(UserDetailsService users, PasswordEncoder encoder) {
         var provider = new DaoAuthenticationProvider(); provider.setUserDetailsService(users); provider.setPasswordEncoder(encoder); return provider;
     }
-    @Bean SecurityFilterChain security(HttpSecurity http, AuditService audit) throws Exception {
-        http.csrf(csrf -> csrf.csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler()))
+    @Bean SecurityFilterChain security(HttpSecurity http, AuditService audit, UtilisateurRepository utilisateurs) throws Exception {
+        http.addFilterAfter(new SessionActiveFilter(utilisateurs), org.springframework.security.web.authentication.AnonymousAuthenticationFilter.class)
+          .csrf(csrf -> csrf.csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler()))
           .authorizeHttpRequests(auth -> auth.requestMatchers("/api/health", "/api/csrf", "/api/auth/login").permitAll()
               .requestMatchers("/api/admin/**").hasRole("ADMIN").anyRequest().authenticated())
           .exceptionHandling(e -> e.authenticationEntryPoint((req,res,ex)->{audit.echec(null,"ACCES_NON_AUTHENTIFIE",null);res.sendError(HttpStatus.UNAUTHORIZED.value());})

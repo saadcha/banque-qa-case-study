@@ -5,7 +5,7 @@
 Simulation bancaire pour portfolio QA. Aucune connexion à une vraie banque et aucun fonds réel. Le projet est en construction.
 
 ## État actuel
-React/Vite et API Spring Boot : connexion et déconnexion par session, protection CSRF, liste des comptes du client connecté et base H2 sur fichier avec données fictives, conservées au redémarrage. Virements internes, historique et première interface administrateur sont disponibles ; la liste et la création de clients fictifs sont disponibles ; le détail des comptes et la modification ou suppression des clients restent à construire. La base locale se trouve dans `backend/data/`, exclu de Git ; les tests utilisent une base en mémoire distincte. Ce n'est pas une application de production.
+React/Vite et API Spring Boot : connexion et déconnexion par session, protection CSRF, liste des comptes du client connecté et base H2 sur fichier avec données fictives, conservées au redémarrage. Virements internes, historique et première interface administrateur sont disponibles ; la création, la modification et l’archivage logique des clients fictifs sont disponibles ; le détail des comptes reste à construire. La base locale se trouve dans `backend/data/`, exclu de Git ; les tests utilisent une base en mémoire distincte. Ce n'est pas une application de production.
 
 Compte de démonstration : `client.a@example.test` / `DemoClient123!`. Ces identifiants publics sont uniquement destinés à la démo locale. Voir `architecture-et-api.md` et les documents de cadrage.
 
@@ -52,3 +52,12 @@ La migration automatique à partir d'une base non vide est **désactivée par d�
 - [Modèle de rapport d’anomalie](qa-documentation/04-modele-rapport-bug.md)
 
 Les cas manuels sont préparés, pas encore exécutés.
+
+## Tests API Postman et RestAssured
+- Importer `tests-api/banque-postman-collection.json` dans Postman. Exécuter les dossiers dans l'ordre sur une **base de test neuve isolée** : le scénario crée un virement de 1 MAD et un client fictif archivé. Adapter `baseUrl` ; les requêtes utilisent les cookies de session et récupèrent un nouveau jeton CSRF après chaque connexion.
+- `RestAssuredApiTest` est exécuté avec `mvn test` ; il teste les appels HTTP, l'authentification, les droits, le CSRF et des montants invalides.
+
+### Modification et archivage des clients
+L'administrateur peut modifier le nom et l'adresse fictive `.test`. Changer l'adresse impose au client de se reconnecter avec la nouvelle adresse. La suppression est un **archivage logique**, pas une suppression physique : l'historique et les données sont conservés, la connexion est bloquée et les comptes sont désactivés. L'archivage est refusé si un compte a un solde non nul ou si une demande de virement reste ouverte. Il n'existe pas encore d'interface de réactivation ni de procédure d'effacement des données.
+
+L'audit trace aussi les modifications, archivages et JSON mal formés concernés, avec l'identifiant du client lorsque disponible. Il n'est ni immuable ni exhaustif : il ne remplace pas un audit bancaire de production.

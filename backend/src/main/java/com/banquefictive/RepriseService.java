@@ -6,8 +6,8 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 @Service
 class RepriseService {
- private final UtilisateurRepository users; private final DemandeEnAttenteRepository demandes; private final CompteRepository comptes; private final VirementService virements;
- RepriseService(UtilisateurRepository users,DemandeEnAttenteRepository demandes,CompteRepository comptes,VirementService virements){this.users=users;this.demandes=demandes;this.comptes=comptes;this.virements=virements;}
+ private final UtilisateurRepository users; private final DemandeEnAttenteRepository demandes; private final CompteRepository comptes; private final VirementService virements; private final AuditService audit;
+ RepriseService(UtilisateurRepository users,DemandeEnAttenteRepository demandes,CompteRepository comptes,VirementService virements,AuditService audit){this.users=users;this.demandes=demandes;this.comptes=comptes;this.virements=virements;this.audit=audit;}
  record Vue(Long id,Long sourceId,Long destinationId,String montant,String statut,Long virementId) {}
  private Vue vue(DemandeEnAttente d){return new Vue(d.id,d.sourceId,d.destinationId,d.montant,d.statut,d.virementId);}
  private Utilisateur lock(String email){return users.lockByEmail(email).orElseThrow(()->new ResponseStatusException(HttpStatus.UNAUTHORIZED));}
@@ -20,7 +20,7 @@ class RepriseService {
   var deja=demandes.findByAuteurId(u.id);
   if(deja.isPresent()) {var v=deja.get();if(v.sourceId.equals(d.sourceId())&&v.destinationId.equals(d.destinationId())&&new BigDecimal(v.montant).compareTo(m)==0)return vue(v);throw new ResponseStatusException(HttpStatus.CONFLICT,"Une demande existe déjà.");}
   comptes.findByIdAndProprietaireEmail(d.sourceId(),email).orElseThrow(()->new ResponseStatusException(HttpStatus.FORBIDDEN));
-  return vue(demandes.saveAndFlush(new DemandeEnAttente(u,d)));
+  var result=vue(demandes.saveAndFlush(new DemandeEnAttente(u,d)));audit.succes(email,"PREPARATION_VIREMENT",d.sourceId());return result;
  }
  @Transactional Vue executer(String email,Long id){
   Utilisateur u=lock(email);DemandeEnAttente d=require(u,id);
@@ -28,5 +28,5 @@ class RepriseService {
   VirementService.Resultat r=virements.effectuer(email,d.cle,new VirementService.Demande(d.sourceId,d.destinationId,d.montant));
   d.statut="EFFECTUE";d.virementId=r.id();return vue(d);
  }
- @Transactional void supprimer(String email,Long id,String statutAttendu){Utilisateur u=lock(email);var d=require(u,id);if(!d.statut.equals(statutAttendu))throw new ResponseStatusException(HttpStatus.CONFLICT,"Statut modifié, actualisez la demande.");demandes.delete(d);}
+ @Transactional void supprimer(String email,Long id,String statutAttendu){Utilisateur u=lock(email);var d=require(u,id);if(!d.statut.equals(statutAttendu))throw new ResponseStatusException(HttpStatus.CONFLICT,"Statut modifié, actualisez la demande.");demandes.delete(d);audit.succes(email,"CLOTURE_DEMANDE",d.sourceId);}
 }

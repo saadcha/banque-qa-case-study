@@ -44,7 +44,7 @@ Ce sont des mots de passe publics de démonstration uniquement. **Vérifier** le
 | Reprise / persistance | P0/P1 | Scénarios à détailler dans la matrice | Demande en attente, second navigateur, redémarrage de l'instance isolée ; une seule demande active par utilisateur |
 | Interface | P2 | TC-UI-001 | Clavier, desktop et mobile ; consigner les dimensions et le navigateur |
 
-Les cas `TC-*` du document initial sont des **résumés**. Avant exécution, compléter les étapes détaillées pour chaque cas choisi, y compris la méthode exacte de vérification. Les tests de sécurité et d'API ont besoin d'un cookie de session et d'un jeton CSRF pour les opérations modifiantes ; le frontend gère ces éléments, et une future collection Postman aidera à les manipuler.
+Les cas `TC-*` du document initial sont des **résumés**. Avant exécution, compléter les étapes détaillées pour chaque cas choisi, y compris la méthode exacte de vérification. Les tests de sécurité et d'API ont besoin d'un cookie de session et d'un jeton CSRF pour les opérations modifiantes ; le frontend gère ces éléments, et la collection Postman peut aider à les manipuler.
 
 ## 5. Suivi de l'exécution
 Pour chaque cas, noter : ID, commit, date, testeur, environnement/navigateur, préconditions et données constatées, résultat réel, statut (`Non exécuté`, `Réussi`, `Échoué`, `Bloqué`, `Non applicable`), lien vers preuve et bug éventuel. Un cas bloqué n'est ni réussi ni échoué.

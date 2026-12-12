@@ -55,7 +55,22 @@ test('administrateur crée un client fictif qui peut se connecter', async ({page
   await page.getByLabel('Mot de passe de démonstration (12 caractères minimum)').fill('MotDePasse123!');
   await page.getByRole('button',{name:'Créer le client'}).click();
   await expect(page.getByRole('status')).toContainText('Client fictif créé');
-  await expect(page.getByText('client.qa@example.test', {exact:true})).toBeVisible();
+  await expect(page.getByText('Client QA', {exact:true})).toBeVisible();
   const context=await browser.newContext();const other=await context.newPage();
-  try {await login(other,'client.qa@example.test','MotDePasse123!');await expect(other.getByRole('heading',{name:'Mes comptes'})).toBeVisible();await expect(other.locator('.account').first()).toContainText('0,00');} finally {await context.close();}
+  try {
+    await login(other,'client.qa@example.test','MotDePasse123!');
+    await expect(other.getByRole('heading',{name:'Mes comptes'})).toBeVisible();
+    await expect(other.locator('.account').first()).toContainText('0,00');
+    const row=page.locator('.admin-row').filter({has:page.getByText('Client QA',{exact:true})});
+    await row.getByRole('button',{name:'Modifier'}).click();
+    await page.getByLabel('Nom du client').fill('Client QA modifié');
+    await page.getByRole('button',{name:'Enregistrer'}).click();
+    const updated=page.locator('.admin-row').filter({has:page.getByText('Client QA modifié',{exact:true})});
+    await expect(updated).toBeVisible();
+    page.once('dialog',dialog=>dialog.accept());
+    await updated.getByRole('button',{name:'Archiver'}).click();
+    await expect(updated).toContainText('Archivé');
+    await other.reload();
+    await expect(other.getByRole('button',{name:'Se connecter'})).toBeVisible();
+  } finally {await context.close();}
 });

@@ -7,8 +7,10 @@ class Utilisateur {
     @Column(nullable=false, unique=true) String email;
     @Column(nullable=false) String motDePasseHash;
     @Column(nullable=false) String role;
+    @Column(nullable=false) boolean actif = true;
     @Column(nullable=false, length=120) String nomComplet = "Utilisateur de démonstration";
     Long getId() { return id; }
+    boolean isActif() { return actif; }
     String getEmail() { return email; }
     String getNomComplet() { return nomComplet; }
     protected Utilisateur() {}

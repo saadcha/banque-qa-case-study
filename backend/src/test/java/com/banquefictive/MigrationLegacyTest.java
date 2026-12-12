@@ -23,7 +23,7 @@ class MigrationLegacyTest {
    assertEquals("123.45",jdbc.queryForObject("select solde from compte where id=88",java.math.BigDecimal.class).toPlainString());
    assertEquals("Utilisateur de démonstration",jdbc.queryForObject("select nom_complet from utilisateurs where id=77",String.class));
    assertEquals(1,jdbc.queryForObject("select count(*) from utilisateurs",Integer.class));
-   assertEquals(2,jdbc.queryForObject("select count(*) from \"flyway_schema_history\" where \"success\"=true and \"version\" is not null",Integer.class));
+   assertEquals(3,jdbc.queryForObject("select count(*) from \"flyway_schema_history\" where \"success\"=true and \"version\" is not null",Integer.class));
   }
  }
 }
