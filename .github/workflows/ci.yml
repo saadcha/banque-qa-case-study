@@ -76,9 +76,7 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
-          cache-dependency-path: |
-            backend/pom.xml
-            tests-ui-selenium/pom.xml
+          cache-dependency-path: backend/pom.xml
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
@@ -105,6 +103,7 @@ jobs:
           ready=false
           for i in {1..120}; do
             if curl -fsS http://127.0.0.1:8086/api/health >/dev/null && curl -fsS http://127.0.0.1:5176/ >/dev/null; then ready=true; break; fi
+            if ! kill -0 "$API_PID" 2>/dev/null || ! kill -0 "$UI_PID" 2>/dev/null; then break; fi
             sleep 2
           done
           if [ "$ready" != true ]; then cat /tmp/banque-api-selenium.log /tmp/banque-ui-selenium.log; exit 1; fi
